@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telco Glossary Trainer · Enxoo BDR Module 1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f1923; color: #fff; min-height: 100vh; padding: 20px 16px; }
+
+  h1 { text-align: center; font-size: 1.4rem; color: #4fc3f7; margin-bottom: 4px; letter-spacing: 1px; }
+  .subtitle { text-align: center; font-size: 0.75rem; color: #90a4ae; margin-bottom: 20px; }
+
+  .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { padding: 7px 18px; border-radius: 20px; border: 1.5px solid #334; background: transparent; color: #90a4ae; cursor: pointer; font-size: 0.8rem; transition: all .2s; }
+  .tab.active { background: #4fc3f7; color: #0f1923; border-color: #4fc3f7; font-weight: 700; }
+
+  /* FLASHCARD */
+  #flashcard-mode { display: block; }
+  .card-area { display: flex; flex-direction: column; align-items: center; }
+  .progress { font-size: 0.72rem; color: #546e7a; margin-bottom: 10px; }
+  .flashcard { width: 100%; max-width: 500px; min-height: 210px; background: #1a2535; border-radius: 16px; border: 1.5px solid #263545; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 28px; position: relative; transition: transform .15s, border-color .2s; user-select: none; }
+  .flashcard:hover { transform: translateY(-2px); border-color: #4fc3f7; }
+  .category-badge { position: absolute; top: 14px; left: 16px; font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; padding: 3px 9px; border-radius: 10px; }
+  .cat-std { background: #1a3a5c; color: #4fc3f7; }
+  .cat-net { background: #1a3a2c; color: #66bb6a; }
+  .cat-com { background: #3a2a1a; color: #ffa726; }
+  .cat-sf  { background: #2a1a3a; color: #ce93d8; }
+  .card-term { font-size: 1.5rem; font-weight: 700; color: #fff; text-align: center; }
+  .card-def  { font-size: 0.92rem; color: #b0bec5; text-align: center; line-height: 1.6; display: none; }
+  .flip-hint { position: absolute; bottom: 13px; font-size: 0.65rem; color: #37474f; }
+  .flashcard.flipped .card-term { display: none; }
+  .flashcard.flipped .card-def  { display: block; }
+  .flashcard.flipped .flip-hint { display: none; }
+  .card-controls { display: flex; gap: 12px; margin-top: 18px; }
+  .btn { padding: 8px 22px; border-radius: 20px; border: none; cursor: pointer; font-size: 0.82rem; font-weight: 600; transition: all .2s; }
+  .btn-prev    { background: #1e2d3d; color: #90a4ae; }
+  .btn-next    { background: #4fc3f7; color: #0f1923; }
+  .btn-shuffle { background: #263545; color: #4fc3f7; }
+  .btn:hover { opacity: .85; transform: scale(1.04); }
+
+  /* QUIZ */
+  #quiz-mode { display: none; }
+  .score-bar { max-width: 500px; margin: 0 auto 14px; display: flex; justify-content: space-between; font-size: 0.73rem; color: #546e7a; }
+  .quiz-question { max-width: 500px; margin: 0 auto 14px; background: #1a2535; border-radius: 12px; padding: 20px; font-size: 0.9rem; color: #e0e0e0; line-height: 1.6; }
+  .quiz-question strong { color: #4fc3f7; }
+  .options { display: flex; flex-direction: column; gap: 9px; max-width: 500px; margin: 0 auto; }
+  .option { background: #1a2535; border: 1.5px solid #263545; border-radius: 10px; padding: 13px 16px; cursor: pointer; font-size: 0.84rem; color: #cfd8dc; transition: all .15s; }
+  .option:hover:not(.locked) { border-color: #4fc3f7; color: #fff; }
+  .option.correct { border-color: #66bb6a; background: #1b3a21; color: #a5d6a7; }
+  .option.wrong   { border-color: #ef5350; background: #3a1a1a; color: #ef9a9a; }
+  .quiz-feedback { text-align: center; margin-top: 12px; font-size: 0.83rem; min-height: 20px; }
+  .quiz-feedback.ok  { color: #66bb6a; }
+  .quiz-feedback.err { color: #ef5350; }
+  .quiz-controls { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+
+  /* BROWSE */
+  #browse-mode { display: none; }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+  .filt-btn { padding: 5px 13px; border-radius: 14px; border: 1.5px solid #263545; background: transparent; color: #78909c; cursor: pointer; font-size: 0.73rem; transition: all .15s; }
+  .filt-btn.active { font-weight: 700; }
+  .filt-btn.f-std.active { background: #1a3a5c; color: #4fc3f7; border-color: #4fc3f7; }
+  .filt-btn.f-net.active { background: #1a3a2c; color: #66bb6a; border-color: #66bb6a; }
+  .filt-btn.f-com.active { background: #3a2a1a; color: #ffa726; border-color: #ffa726; }
+  .filt-btn.f-sf.active  { background: #2a1a3a; color: #ce93d8; border-color: #ce93d8; }
+  .filt-btn.f-all.active { background: #263545; color: #4fc3f7; border-color: #4fc3f7; }
+  .term-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; max-width: 700px; margin: 0 auto; }
+  @media(max-width: 520px){ .term-list { grid-template-columns: 1fr; } }
+  .term-card { background: #1a2535; border-radius: 10px; padding: 13px 15px; border-left: 3px solid #263545; }
+  .term-card.cat-std { border-color: #4fc3f7; }
+  .term-card.cat-net { border-color: #66bb6a; }
+  .term-card.cat-com { border-color: #ffa726; }
+  .term-card.cat-sf  { border-color: #ce93d8; }
+  .term-name { font-weight: 700; font-size: 0.86rem; margin-bottom: 5px; }
+  .term-def-text { font-size: 0.76rem; color: #90a4ae; line-height: 1.45; }
+
+  footer { text-align: center; margin-top: 28px; font-size: 0.65rem; color: #263545; }
+</style>
+</head>
+<body>
+
+<h1>🛰 Telco Glossary Trainer</h1>
+<p class="subtitle">Enxoo BDR Module 1 · 40 terms across 4 categories</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchMode('flashcard')">Flashcards</button>
+  <button class="tab" onclick="switchMode('quiz')">Quiz</button>
+  <button class="tab" onclick="switchMode('browse')">Browse All</button>
+</div>
+
+<!-- FLASHCARD -->
+<div id="flashcard-mode">
+  <div class="card-area">
+    <div class="progress" id="fc-progress"></div>
+    <div class="flashcard" id="fc-card" onclick="flipCard()">
+      <span class="category-badge" id="fc-badge"></span>
+      <div class="card-term" id="fc-term"></div>
+      <div class="card-def"  id="fc-def"></div>
+      <span class="flip-hint">tap to reveal definition</span>
+    </div>
+    <div class="card-controls">
+      <button class="btn btn-prev"    onclick="fcNav(-1)">← Prev</button>
+      <button class="btn btn-shuffle" onclick="shuffleCards()">Shuffle</button>
+      <button class="btn btn-next"    onclick="fcNav(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-mode">
+  <div class="score-bar">
+    <span id="q-score">Score: 0 / 0</span>
+    <span id="q-count"></span>
+  </div>
+  <div class="quiz-question" id="q-question"></div>
+  <div class="options" id="q-options"></div>
+  <div class="quiz-feedback" id="q-feedback"></div>
+  <div class="quiz-controls">
+    <button class="btn btn-next"    id="q-next" onclick="nextQuestion()" style="display:none">Next →</button>
+    <button class="btn btn-shuffle" onclick="restartQuiz()">Restart</button>
+  </div>
+</div>
+
+<!-- BROWSE -->
+<div id="browse-mode">
+  <div class="filter-row">
+    <button class="filt-btn f-all active" onclick="setFilter('all',this)">All (40)</button>
+    <button class="filt-btn f-std"        onclick="setFilter('std',this)">Standards Bodies</button>
+    <button class="filt-btn f-net"        onclick="setFilter('net',this)">Network & Tech</button>
+    <button class="filt-btn f-com"        onclick="setFilter('com',this)">Commercial</button>
+    <button class="filt-btn f-sf"         onclick="setFilter('sf', this)">Salesforce</button>
+  </div>
+  <div class="term-list" id="browse-list"></div>
+</div>
+
+<footer>Enxoo · BDR Training Module 1 · Telco 101</footer>
+
+<script>
+const TERMS = [
+  { term:"TM Forum",              def:"The club where telcos agree on how to talk to each other.",                                                                   cat:"std" },
+  { term:"MEF",                   def:"Smaller club focused on automated ordering between carriers.",                                                                cat:"std" },
+  { term:"GSMA",                  def:"Mobile operator club. Rules for roaming and interconnect.",                                                                  cat:"std" },
+  { term:"SID",                   def:"Lego instructions for telecom data models.",                                                                                 cat:"std" },
+  { term:"eTOM",                  def:"Map of how a telco runs end-to-end (processes).",                                                                            cat:"std" },
+  { term:"ODA",                   def:"TM Forum's blueprint for modern, cloud telcos.",                                                                             cat:"std" },
+  { term:"PCM/CFS/RFS",           def:"3-layer product model: sell → expose → deliver.",                                                                           cat:"std" },
+  { term:"LSO Sonata",            def:"API for inter-carrier ordering via Enxoo Hub.",                                                                             cat:"std" },
+  { term:"BSS / OSS",             def:"Sales/billing vs. network inventory/provisioning.",                                                                         cat:"net" },
+  { term:"BGP",                   def:"The postal system of the Internet. Every network has an ASN — if BGP breaks, the Internet breaks.",                         cat:"net" },
+  { term:"NNI / UNI",             def:"Carrier meeting point vs. customer plug-in.",                                                                               cat:"net" },
+  { term:"PoP",                   def:"Point of Presence. Physical equipment in a city.",                                                                          cat:"net" },
+  { term:"CDR",                   def:"Call Detail Record. Millions per day for voice.",                                                                           cat:"net" },
+  { term:"DIA/MPLS/SD-WAN",       def:"Internet vs. private WAN vs. overlay.",                                                                                    cat:"net" },
+  { term:"GPON / ONT",            def:"Shared fibre tech and the wall-mounted box.",                                                                               cat:"net" },
+  { term:"DWDM",                  def:"Multiplies fibre capacity using light colors.",                                                                             cat:"net" },
+  { term:"CPQ",                   def:"Config, Price, Quote. Enxoo's core strength.",                                                                             cat:"com" },
+  { term:"MACD",                  def:"Move, Add, Change, Delete lifecycle.",                                                                                      cat:"com" },
+  { term:"MRC / NRC",             def:"Monthly vs. Non-Recurring (setup) charges.",                                                                               cat:"com" },
+  { term:"IRU",                   def:"Indefeasible Right of Use. A 10–25 year lease on a fibre strand, paid as a lump sum. Like buying a parking spot you don't own.", cat:"com" },
+  { term:"SLA",                   def:"Contractual promise on uptime and penalties.",                                                                              cat:"com" },
+  { term:"UCaaS",                 def:"Cloud communication (Teams, Zoom) per user.",                                                                              cat:"com" },
+  { term:"DDoS",                  def:"Flood attacks and protection services.",                                                                                    cat:"com" },
+  { term:"vCIO",                  def:"Virtual CIO. The operator acts as the outsourced IT department — strategy and tech leadership, not just connectivity.",      cat:"com" },
+  { term:"95th Percentile Billing",def:"Measure usage every 5 mins for a month, throw away the top 5% of readings, then bill. Key pricing model for IP transit.", cat:"com" },
+  { term:"Milestone Billing",     def:"Billing by project stage (e.g. 30% design, 40% deployment, 30% acceptance). Not a recurring subscription.",                cat:"com" },
+  { term:"Comms Cloud",           def:"Salesforce's industry-specific cloud for telcos.",                                                                          cat:"sf"  },
+  { term:"Vlocity",               def:"The 'on-Core' strategic architecture.",                                                                                    cat:"sf"  },
+  { term:"OmniStudio",            def:"Low-code toolkit for guided flows.",                                                                                        cat:"sf"  },
+  { term:"Exp Cloud",             def:"Portal platform for customers/partners.",                                                                                   cat:"sf"  },
+  { term:"Data Cloud",            def:"Unified customer data layer (CDP).",                                                                                        cat:"sf"  },
+  { term:"Agentforce",            def:"Salesforce's AI agent framework.",                                                                                          cat:"sf"  },
+  { term:"MuleSoft",              def:"Integration platform with mid-market focus.",                                                                               cat:"sf"  },
+];
+
+const CAT_LABELS = { std:"Standards Bodies", net:"Network & Tech", com:"Commercial", sf:"Salesforce" };
+const CAT_CLASS  = { std:"cat-std", net:"cat-net", com:"cat-com", sf:"cat-sf" };
+
+// ── FLASHCARD ──────────────────────────────────────────────
+let fcDeck = [...TERMS], fcIdx = 0;
+
+function renderCard(){
+  const t = fcDeck[fcIdx];
+  const card = document.getElementById('fc-card');
+  card.classList.remove('flipped');
+  document.getElementById('fc-term').textContent = t.term;
+  document.getElementById('fc-def').textContent  = t.def;
+  const badge = document.getElementById('fc-badge');
+  badge.textContent = CAT_LABELS[t.cat];
+  badge.className   = 'category-badge ' + CAT_CLASS[t.cat];
+  document.getElementById('fc-progress').textContent = `${fcIdx+1} / ${fcDeck.length}`;
+}
+function flipCard(){ document.getElementById('fc-card').classList.toggle('flipped'); }
+function fcNav(dir){ fcIdx = (fcIdx + dir + fcDeck.length) % fcDeck.length; renderCard(); }
+function shuffleCards(){ fcDeck = [...TERMS].sort(()=>Math.random()-.5); fcIdx=0; renderCard(); }
+
+// ── QUIZ ──────────────────────────────────────────────────
+let qPool, qIdx, quizScore=0, quizTotal=0, quizLocked=false;
+
+function buildQuizPool(){ qPool=[...TERMS].sort(()=>Math.random()-.5); qIdx=0; }
+
+function nextQuestion(){
+  if(!qPool || qIdx>=qPool.length){ buildQuizPool(); }
+  const correct = qPool[qIdx++];
+  const wrong   = TERMS.filter(t=>t.term!==correct.term).sort(()=>Math.random()-.5).slice(0,3);
+  const options  = [...wrong, correct].sort(()=>Math.random()-.5);
+  const mode     = Math.random()>.5 ? 'term2def' : 'def2term';
+
+  document.getElementById('q-question').innerHTML =
+    mode==='term2def'
+      ? `What does <strong>${correct.term}</strong> mean?`
+      : `Which term matches this definition?<br><em style="color:#90a4ae">"${correct.def}"</em>`;
+
+  const container = document.getElementById('q-options');
+  container.innerHTML = '';
+  options.forEach(opt=>{
+    const btn = document.createElement('div');
+    btn.className  = 'option';
+    btn.textContent = mode==='term2def' ? opt.def : opt.term;
+    btn.onclick = ()=> checkAnswer(btn, opt.term===correct.term, correct, container, mode);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('q-feedback').textContent = '';
+  document.getElementById('q-feedback').className   = 'quiz-feedback';
+  document.getElementById('q-next').style.display   = 'none';
+  document.getElementById('q-count').textContent    = `Q ${qIdx} of ${qPool.length}`;
+  quizLocked = false;
+}
+
+function checkAnswer(btn, isCorrect, correct, container, mode){
+  if(quizLocked) return;
+  quizLocked=true; quizTotal++;
+  container.querySelectorAll('.option').forEach(b=>b.classList.add('locked'));
+  if(isCorrect){
+    btn.classList.add('correct');
+    quizScore++;
+    document.getElementById('q-feedback').textContent='✓ Correct!';
+    document.getElementById('q-feedback').className='quiz-feedback ok';
+  } else {
+    btn.classList.add('wrong');
+    const correctText = mode==='term2def' ? correct.def : correct.term;
+    container.querySelectorAll('.option').forEach(b=>{ if(b.textContent===correctText) b.classList.add('correct'); });
+    document.getElementById('q-feedback').textContent='✗ Not quite — correct answer highlighted.';
+    document.getElementById('q-feedback').className='quiz-feedback err';
+  }
+  document.getElementById('q-score').textContent=`Score: ${quizScore} / ${quizTotal}`;
+  document.getElementById('q-next').style.display='inline-block';
+}
+
+function restartQuiz(){ quizScore=0; quizTotal=0; buildQuizPool(); nextQuestion(); document.getElementById('q-score').textContent='Score: 0 / 0'; }
+
+// ── BROWSE ──────────────────────────────────────────────────
+function setFilter(f, btn){
+  document.querySelectorAll('.filt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const items = f==='all' ? TERMS : TERMS.filter(t=>t.cat===f);
+  document.getElementById('browse-list').innerHTML = items.map(t=>`
+    <div class="term-card ${CAT_CLASS[t.cat]}">
+      <div class="term-name">${t.term}</div>
+      <div class="term-def-text">${t.def}</div>
+    </div>
+  `).join('');
+}
+
+// ── MODE SWITCH ─────────────────────────────────────────────
+function switchMode(m){
+  ['flashcard','quiz','browse'].forEach(x=>document.getElementById(x+'-mode').style.display='none');
+  document.getElementById(m+'-mode').style.display='block';
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',['flashcard','quiz','browse'][i]===m));
+  if(m==='browse') setFilter('all', document.querySelector('.filt-btn.f-all'));
+  if(m==='quiz' && !qPool) restartQuiz();
+}
+
+// init
+renderCard();
+</script>
+</body>
+</html>
